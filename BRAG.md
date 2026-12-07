@@ -115,9 +115,18 @@ as a brag?" is always better than posting noise.
 - **Title**: specific enough that the user could re-read it in 6
   months and know what it meant. "Shipped auth refactor cutting
   login latency 80%" beats "Worked on auth."
-- **Impact**: a metric or a named outcome. "Unblocked mobile v3
-  release" beats "improved performance." "Reduced p99 from 600ms
-  to 120ms" beats "made it faster."
+- **Impact**: one sentence, ideally under ~20 words, stating the value
+  delivered — what this made possible, faster, safer, or no longer
+  painful, and for whom. Lead with the outcome, add a number if one
+  exists, and stop. "Unblocked mobile v3 release" beats "improved
+  performance." "Reduced p99 from 600ms to 120ms" beats "made it
+  faster."
+  - **Impact is not a summary.** If it restates the title or lists what
+    was done, it belongs in `description`. Test: could you delete the
+    title and still learn something from the impact? If it only makes
+    sense next to the title, rewrite it.
+  - ❌ `-i "Added FTS5 search, wrote tests, updated docs"` (a to-do list)
+  - ✅ `-i "Search over 10k entries returns in <50ms; no more grepping the export"`
 - **Description**: the story. Tell why it mattered, how you
   approached it, what specifically changed. Think 2–5 sentences.
 
