@@ -2682,3 +2682,108 @@ Process-focused: how did the build go? What friction did the spec create?
    rather than after a hash mismatch. That check is cheap (pure arithmetic on
    the `@@` header vs. counted lines) and would have caught the §10
    extraction bug at parse time instead of at verification time.
+
+---
+
+## Verification
+
+*Filled in at the end of the **verify** cycle (2026-12-28), in a fresh
+session. The spec was the only input: no build reasoning was carried over.
+Every check below was re-run, not read off Build Completion.*
+
+- **Branch:** `verify/spec-090`, off `main` at `2c1b5b3` (PR #256). The build
+  merged as `74e6198` (#244).
+- **Verdict:** ✅ **APPROVED.** Every acceptance criterion holds on current
+  `main`, and the MCP reject path behaves the same on go-sdk **v1.9.1** as it
+  did on the v1.8.0 build that AC-3 recorded. Three notes follow. None of them
+  is a defect in this spec's change, and none blocks ship.
+- **Cycle:** left at `verify`. The ship session advances it.
+
+### How it was measured
+
+Three binaries, all built under the session scratchpad: **`brag-main`**
+(current `main`, go-sdk v1.9.1), **`brag-pre`** (`01b10ca`, before the change)
+and **`brag-sdk180`** (current `main` with only go-sdk set back to v1.8.0, for
+a wire diff across the bump). One Python driver (`python3 -I`) ran every
+payload against each binary. Payloads were raw bytes, and the escaped-key
+fixture asserts its own backslash. Each CLI case got a fresh `--db` seeded
+with one row. The MCP cases ran in **one** `brag --db <scratch> mcp serve`
+session per binary, with stdin held open: `initialize`,
+`notifications/initialized`, and then every `tools/call` in order. The DB
+(main file plus `-wal`) was SHA-256 hashed around every call.
+`~/.bragfile/db.sqlite` was never passed to any binary. Its hash was the same
+before and after all three runs.
+
+### Acceptance criteria
+
+| AC | Result |
+|---|---|
+| AC-1 | **HOLDS.** Exit 1, stdout empty, stderr exactly `brag: user error: --json input: key "impact" appears more than once`, DB hash unchanged. |
+| AC-2 | **HOLDS.** stderr ends `key "Impact" appears more than once (first as "impact"; keys match case-insensitively)`. |
+| AC-3 | **HOLDS on v1.9.1, byte for byte.** Wire result: `{"jsonrpc":"2.0","id":19,"result":{"content":[{"type":"text","text":"brag_add: key \"impact\" appears more than once"}],"isError":true}}`. The `result` object is identical to AC-3's text, the DB hash is unchanged, and a clean `brag_add` later in the same session succeeded (`impact` `REAL` stored). |
+| AC-4 | **HOLDS.** All 13 payloads plus r00/r13/r14/r15 give the `after` columns on both ingresses. Every rejection left the DB hash unchanged. 12a/12b are still accepted on the CLI and still rejected by MCP with `unexpected additional properties ["id"]`, which no ingress calls a repeat. `brag-pre` reproduces the `before` bug (row 1 and r00 store `CLOBBERED` on the CLI, r00 succeeds on MCP), so these checks can fail. |
+| AC-5 | **HOLDS.** The clean payload stores `REAL` on both ingresses. The `titl`, truncated, array and concatenated payloads give stderr byte-identical to `brag-pre`, each checked non-empty first. |
+| AC-6 | **HOLDS.** The 8 named tests exist and pass. `git diff --stat 01b10ca 74e6198 -- '*_test.go'` shows 389 insertions and 0 deletions. |
+| AC-7 | **HOLDS.** `just test-docs`: 219 `OK:`, `ALL OK`, with `AG1`–`AG6` and `X3` OK. |
+| AC-8 | **HOLDS**, with note 1. `just test` (14 packages ok), `just test-docs`, `gofmt -l .` (empty), `go vet ./...` (clean). `just lint`: `No issues found` under go1.26.6, and the CI `lint` job is green on `2c1b5b3`. |
+| AC-9 | **HOLDS on the module's toolchain**, with note 2. All 18 kept probes were re-applied from their stated diffs on a scratch git copy of `main`, each hash-checked before and after, and each restored. 17 of 18 fire exactly the tests, parity rows and `AG` ids in the matrix on any toolchain. M-7 fires `…LeavesOtherInputToTheDecoder` under go1.26.6 but not under go1.27.3. |
+| AC-10 | **HOLDS.** No commit after `95d7b39` (design) touches DEC-055 or DEC-012. DEC-012's 284 lines above `## Amendment (2026-09-27, SPEC-090 design)` are byte-identical to `01b10ca`. |
+
+**The go-sdk bump (the reason this verify re-drove the wire).** v1.9.1 and
+v1.8.0 give byte-identical responses for every one of the 19 `brag_add` cases,
+for `brag_list` with a repeated `type` (`[]`, still passed through), for an
+absent `arguments` (still the SDK's `required: missing properties: ["title"]`)
+and for the clean add. The only differences are `created_at`/`updated_at`.
+Receiving middleware still runs before schema validation, and the error is
+still a tool result (`isError: true`), not a JSON-RPC error.
+
+**Decision drift: none.** The code matches DEC-055's six choices and LD1–LD9.
+The check is one function on raw bytes. The CLI calls it before the decode and
+before `storage.Open`. MCP calls it from receiving middleware scoped to
+`brag_add`. The fold is encoding/json's, keys are checked at the top level
+only, and the messages and prefixes are the spec'd ones. Both DECs are at
+confidence 0.85, so there is no §14 yellow flag.
+
+**Constraints: none violated.** `internal/capture` imports only the standard
+library, and no SPEC-090 file imports `database/sql`. A rejection prints
+nothing on stdout. The build added no new dependency (`go.mod`/`go.sum` are
+not in `74e6198`). One spec went in one PR. Fail-first is on record (*Finding
+1*).
+
+**Build reflection: honest.** It names a self-inflicted extraction bug and
+says how it was caught, and it does not claim the spec was flawless where that
+mattered. The one claim checked against the repo (no hunk applied by hand) is
+consistent with every probe base hash matching the matrix.
+
+### Notes (non-blocking)
+
+1. **Local `just lint` crashes on this machine; the code is fine.** Homebrew
+   Go is now 1.27.3, the installed `golangci-lint` v2.13.1 was built with
+   go1.26.6, and `modernc.org/sqlite` v1.64.0 ships a `//go:build go1.27`
+   file (`rows_go127.go`). The linter panics with *"file requires newer Go
+   version go1.27"*. Rebuilding v2.13.1 with go1.27.3 does not help either:
+   it cannot read go1.27 export data (*"export data version 5 is greater than
+   maximum supported version 4"*). `GOTOOLCHAIN=go1.26.6 golangci-lint run`
+   gives `No issues found`. CI is unaffected because it uses
+   `go-version-file: go.mod` (1.26.x). This is an environment and
+   tooling-pin issue, not SPEC-090's. It needs fixing before `go.mod` moves to
+   1.27, either by a golangci-lint release that supports go1.27 or by
+   documenting `GOTOOLCHAIN=go1.26.x` for local `just lint`.
+2. **On go1.27, M-7 removes a line that does nothing.** On go1.26
+   `Decoder.More()` returns `false` at EOF inside an unclosed object, and the
+   final close check is what returns `nil` for `{"a":1,"a":2`. On go1.27.3,
+   `More()` returns `true` there, the next `Token()` fails with *"unexpected
+   end of JSON input"*, and the loop returns `nil` before reaching the close
+   check. So on go1.27 the close check has no effect and M-7 changes nothing.
+   That is a property of the new stdlib, not a weaker test. The **shipped
+   behaviour is the same on both toolchains**: the truncated payload in AC-5
+   matched `brag-pre` byte for byte on a go1.27.3 build, and the Go suite is
+   green on go1.27.3. A future `go.mod` bump to 1.27 should re-classify M-7
+   rather than try to make it fire again. (Side note for anyone probing this:
+   on go1.27, a `for dec.More()` loop that ignores `Token` errors never ends
+   on truncated input. `CheckRepeatedKeys` returns on every error, so it is
+   not affected.)
+3. **M-D4's base hash moved; the probe still holds.** `BRAG.md` changed after
+   build (`b5fd4a6`, #251), so its base is `40963df5dbc8`, not
+   `9383a86b91b9`. The M-D4 diff still applies cleanly and still fires `AG4`,
+   which is the re-derivation the matrix's baseline note asks for.
