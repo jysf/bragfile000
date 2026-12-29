@@ -168,8 +168,10 @@ and its rejected option are recorded in `stages/STAGE-023-*.md` under
       MCP tool, so the surface an agent writes through can also fix what it wrote.
       Distinct from STAGE-026's supersede/link (that is for *retractions*, not
       fixups). **Targets v0.8.0** (maintainer, 2026-09-14) — v0.7.0 ships
-      STAGE-023's honest-corpus work first. Ordering against STAGE-024/025/026 is
-      still open; the case for going early is that the friction is live now (a
+      STAGE-023's honest-corpus work first. **Ordered next (maintainer,
+      2026-12-28):** v0.7.0 ships SPEC-089, SPEC-090 and SPEC-091, then this
+      stage starts, ahead of STAGE-024/025/026. The case for going early, which
+      carried, is that the friction is live now (a
       maintainer and an agent both hit it in one week), and it is what makes
       STAGE-023's unapproved auto-capture safe to lean on.
 

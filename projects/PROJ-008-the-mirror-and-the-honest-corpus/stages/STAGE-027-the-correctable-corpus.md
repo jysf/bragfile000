@@ -23,8 +23,11 @@ shipped_at: null
 > **Cycle: frame. GO.** Framed 2026-09-14 from two rounds of `~/ContextCore` field
 > feedback plus maintainer direction. Decision recorded in **DEC-053**.
 > **Targets v0.8.0** (maintainer, 2026-09-14) — v0.7.0 ships STAGE-023's
-> honest-corpus work first. Not yet ordered against STAGE-024/025/026 — see
-> *Why Now* for the pull-forward argument.
+> honest-corpus work first.
+> **Ordered next (maintainer, 2026-12-28):** v0.7.0 ships SPEC-089, SPEC-090
+> and SPEC-091, then this stage starts, ahead of STAGE-024/025/026 and the
+> proposed STAGE-028. The pull-forward argument in *Why Now* carried. Activate
+> it at the first spec's framing, after the v0.7.0 cut.
 
 ## What This Stage Is
 
@@ -51,9 +54,9 @@ failures via low-friction capture the maintainer does not pre-approve. Unapprove
 capture is only safe if the inevitable mistakes are cheap to correct — otherwise
 every fat-fingered auto-brag is permanent or spawns a correction-pair. So this
 stage is a **strong pull-forward candidate**; the ordering against
-STAGE-024/025/026 is a call for the maintainer at activation, but the argument for
-going early is that it de-risks work already in flight rather than adding a new
-surface.
+STAGE-024/025/026 is a call for the maintainer at activation (settled 2026-12-28:
+this stage goes next, right after v0.7.0), and the argument for going early
+is that it de-risks work already in flight rather than adding a new surface.
 
 Nothing technical blocks it: `Store.Update`, `internal/capture.ValidateChanged`
 (DEC-046, already validates only changed fields and strips reserved provenance

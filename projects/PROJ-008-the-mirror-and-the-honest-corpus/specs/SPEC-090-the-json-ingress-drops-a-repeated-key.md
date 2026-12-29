@@ -7,7 +7,7 @@
 task:
   id: SPEC-090
   type: bug                        # epic | story | task | bug | chore
-  cycle: build                     # frame | design | build | verify | ship
+  cycle: verify                    # frame | design | build | verify | ship
                                    # DESIGNED 2026-09-27 against main 01b10ca
                                    # on the maintainer's reject ruling; DEC-055
                                    # is claimed by the design commit's file.
