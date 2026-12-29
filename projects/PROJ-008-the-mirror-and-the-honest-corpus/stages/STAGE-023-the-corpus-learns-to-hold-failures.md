@@ -372,7 +372,7 @@ Format: `- [status] SPEC-ID (cycle) — one-line summary`
       parked in **STAGE-027** for a decision on where it belongs. The rule
       and this history travel with that file. This entry stays as the record.
 
-- [ ] SPEC-090 (design) — **`brag add --json` drops a repeated key silently,
+- [ ] SPEC-090 (verify) — **`brag add --json` drops a repeated key silently,
       the way the editor buffer used to.** Routed out of SPEC-089 verify
       (2026-09-08); **given a file at SPEC-089 ship (2026-09-08) so the id is
       claimed and the item has a named owner**, per SPEC-087 LD6 and this
@@ -421,6 +421,12 @@ Format: `- [status] SPEC-ID (cycle) — one-line summary`
       The `--type` error message the 2026-09-14 prompt routed here is
       **out**, and returns to the `--type` entry above, which the
       maintainer then gave its own file, SPEC-097, in STAGE-027.
+      **Built 2026-10-29 (`pr:244`) and advanced to verify on 2026-12-28**:
+      the build merged without its `advance-cycle`, so the file sat at
+      `cycle: build` for two months. Verify must re-drive the MCP reject path
+      on the real server at the **current** go-sdk (1.9.1), not the 1.8.0 the
+      build measured against: #253 and #254 bumped it after the build, and a
+      bump can move behaviour that the signatures hide (the #124 lesson).
 
 - [ ] SPEC-091 (build) — **the help surface reads as families and tells the
       truth.** Groups `brag --help` into Write / Read / Digest / Admin (moving
@@ -431,7 +437,12 @@ Format: `- [status] SPEC-ID (cycle) — one-line summary`
       group, which partly answers round-2 feedback §3.6 (`failed` is
       under-used largely because it is hard to find). Attached to this stage
       **without gating it**, like SPEC-089. Frame and design were collapsed by
-      user direction; complexity **M**. `pr:211` (design). **Entry added by the
+      user direction; complexity **M**. `pr:211` (design).
+      **Now gates v0.7.0** (maintainer, 2026-12-28), reversing the
+      "without gating it" above: v0.7.0 ships SPEC-089, SPEC-090 and SPEC-091
+      together, and STAGE-027 (edit) starts right after the cut. Build it
+      before STAGE-027's CLI spec, since both rewrite `edit --help`.
+      **Entry added by the
       orchestrator in SPEC-088's framing PR:** the file has existed since #211
       but had no entry here, which is why the previous count carried a `0` for
       it.
@@ -559,8 +570,9 @@ DEC-048 envelope line are met by SPEC-085. **Criterion 4** (*the celebratory
 digests do not silently absorb failures*) is now **met**: SPEC-086 shipped
 `wrapped` and `impact` on 2026-09-20, SPEC-094 shipped `story` and SPEC-095
 shipped `summary` on 2026-09-23. **SPEC-090 gates v0.7.0**, by the
-maintainer's pull-in of 2026-09-24, and it is the last spec before the cut.
-Nothing else in the backlog gates it, and the release cut is its own spec. SPEC-096 does not gate it: it acts on the
+maintainer's pull-in of 2026-09-24. **SPEC-091 gates it too** (maintainer,
+2026-12-28): the cut waits for both, then STAGE-027 starts. Nothing else in the
+backlog gates it, and the release cut is its own spec. SPEC-096 does not gate it: it acts on the
 prose a model writes from a `story` bundle, not on the bundle.
 Criterion 3 is **half met** — see *The Fork 3 finding* below.
 

@@ -167,7 +167,7 @@ what changes is the section headers and ordering.)
 - **§4.3 option B** — CLI `--agent`/`--model`/`--session` flags for MCP parity. A capture/provenance feature, larger than documenting the asymmetry. Not here.
 - **§3.5 `brag lint`**, **§2.2 unregistered-project reporting**, **§3.3 `verified_at`/staleness** → STAGE-025 (the mirror).
 - **§3.2 `brag link` relationship primitive** → STAGE-026 (story-surface v2).
-- **§3.1 duplicate-detection on `add`**, **§3.4 `edit` flag mode** → smaller ergonomics / capture-completeness; unscheduled.
+- **§3.1 duplicate-detection on `add`** → smaller ergonomics / capture-completeness; unscheduled. **§3.4 `edit` flag mode** → STAGE-027 (framed 2026-09-14, DEC-053), which starts right after v0.7.0; document only the editor buffer here, and let STAGE-027 add `--set`/`--json` to `edit --help`.
 - Do NOT restructure any command's own behavior; this spec changes only help *presentation* and help *text*, plus the assembly seam.
 
 ## Notes for the Implementer
